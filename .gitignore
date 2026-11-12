@@ -1,0 +1,8 @@
+# Runtime records and local recovery must never be part of this skill repository.
+/memory/
+/.project-memory/
+/.agent-memory/
+/.recovery/
+.DS_Store
+__pycache__/
+*.pyc

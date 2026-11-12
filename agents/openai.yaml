@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Memory"
+  short_description: "Portable local project memory and handoffs for coding agents"
+  default_prompt: "Use $project-memory to initialize or migrate local project memory. If memory already exists, follow memory/rules.md without reinitializing it."
