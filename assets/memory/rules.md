@@ -23,6 +23,14 @@ Keep lasting project constraints here. A task's authorization, temporary restric
 
 Code and validation describe implementation; explicit user requirements and confirmed decisions describe intended behavior. Record discrepancies rather than rewriting requirements to match a bug. Historical permissions do not automatically authorize new operations.
 
+## Deployment
+
+{{If deployment.md exists, insert a relative link to it here. Otherwise state that the next memory update or deployment task that identifies an existing guide or confirmed repeatable procedure should create deployment.md and link it here.}}
+
+Before deploying to a documented environment, read its section in `deployment.md` and follow the procedure. Verify the actual target and version or artifact against the current task.
+
+Keep one section per actual environment, with shared steps written once. Identify the deployment entry point, verification, and rollback for each target. Preserve existing guides and older notes, link to the maintained instructions, and consolidate verified steps from scattered records. When the procedure changes, update the affected section. Keep results for a single release in history or linked evidence.
+
 ## During work and at completion
 
 - Save important requirements, decisions, progress, and direction changes promptly. Before a long operation that may be interrupted, record known state and the next step.

@@ -11,6 +11,7 @@ ALLOWED = {
     'agents/openai.yaml', 'assets/AGENTS.block.md',
     'assets/memory/rules.md', 'assets/memory/project.md',
     'assets/memory/now.md', 'assets/memory/history.md',
+    'assets/memory/deployment.md',
     'references/advanced.md', 'prompts/initialize.md',
     'prompts/initialize.zh-CN.md', 'prompts/takeover.md',
     'prompts/takeover.zh-CN.md', 'scripts/check_public.py',

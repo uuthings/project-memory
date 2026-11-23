@@ -38,6 +38,8 @@ your-project/
 
 Extra files are added only when needed: for example, `git.md` for lengthy Git rules or `work-<workstream>.md` for genuinely parallel development. Recovery snapshots stay inside `memory/.recovery/` and are excluded from routine reading.
 
+If the project has a deployment guide or a confirmed deployment procedure, `memory/rules.md` links to `memory/deployment.md`. Use one document with a section for each actual environment. Keep existing guides in place and link to their detailed steps from a brief summary. At the next relevant memory update or deployment, verify reusable steps found in older notes and add them to the corresponding section.
+
 ### 2. Hand off to another agent
 
 Give the next agent access to the same project files and send [the handoff prompt](prompts/takeover.md):
