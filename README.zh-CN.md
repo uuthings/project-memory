@@ -113,4 +113,6 @@ python3 scripts/test_check_memory.py
 
 `2.0-local` 是记忆结构的约定标识，不是软件发行版本号。
 
-上游由维护者维护，不接受 Pull Request；启用 Issues 时可以在那里反馈。详见[贡献说明](CONTRIBUTING.md)。本项目使用 [MIT 许可证](LICENSE)。
+上游由维护者维护，不接受 Pull Request；启用 Issues 时可以在那里反馈。详见[贡献说明](CONTRIBUTING.md)。本项目使用 [Apache License 2.0](LICENSE)。
+
+Copyright (c) 2026 uuthings。此前按 [MIT 许可证](https://github.com/uuthings/project-memory/blob/a5203fd5d988c1aa58c06f1772404c6e3bc59cd0/LICENSE) 分发的副本继续适用原许可。

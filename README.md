@@ -117,4 +117,6 @@ The convention identifier `2.0-local` names the memory layout, not a software re
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The upstream repository is maintained by its maintainers and does not accept pull requests. Feedback through Issues is welcome when enabled.
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE).
+
+Copyright (c) 2026 uuthings. Earlier copies distributed under the [MIT License](https://github.com/uuthings/project-memory/blob/a5203fd5d988c1aa58c06f1772404c6e3bc59cd0/LICENSE) retain that license.

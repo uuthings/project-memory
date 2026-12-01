@@ -1,6 +1,6 @@
 # Feedback and contributions
 
-The upstream repository is maintained by its maintainers and does not accept pull requests. When Issues are enabled, you may report problems or suggest improvements there. Forking and adapting the skill remain permitted under the MIT License.
+The upstream repository is maintained by its maintainers and does not accept pull requests. When Issues are enabled, you may report problems or suggest improvements there. Forking and adapting the skill remain permitted under the [Apache License 2.0](LICENSE).
 
 Use synthetic examples. Do not include real project memory, private conversations, credentials, personal machine paths, or unpublished code in reports.
 

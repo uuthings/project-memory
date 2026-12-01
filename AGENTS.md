@@ -9,3 +9,7 @@ This repository is the reusable Project Memory skill, not a user's project memor
 - Changes to the installed skill do not authorize overwriting existing project memory or modifying other agents' global settings. Projects move to a new convention only through an explicit upgrade.
 - Run `python3 scripts/check_public.py` and `python3 scripts/test_check_memory.py` for package changes. Review staged content and outgoing history separately before publishing; these scripts are not a full secret scanner.
 - Upstream changes are maintainer-only. Do not add PR invitations or publish, push, change repository settings, or create a release without task authorization.
+
+## Local project memory
+
+In the main checkout, read `memory/MEMORY.md` and `memory/now.md` before starting work. Follow the index and update the relevant entries at handoff. If the directory is absent, use the tracked repository rules. Keep the entire directory local. When it is present, run the public-package checker on a clean Git export of the candidate tree, the same files a user would install.
