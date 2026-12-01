@@ -8,10 +8,11 @@ Usage: python3 check_memory.py [PATH ...]
 
 PATH is a memory directory, or a project that contains memory/ (default: the
 current directory). With one path it prints every finding and a RESULT line.
-With several paths it prints one status line per path.
+With several paths, such as ~/code/*/, it prints one status line for each
+project that has memory and a total; folders without memory are only counted.
 
-Exit status: 0 when there are no errors, 1 when there are errors, 2 when a
-single path holds no memory directory.
+Exit status: 0 when there are no errors, 1 when there are errors, 2 when no
+path holds a memory directory.
 """
 from pathlib import Path
 from urllib.parse import unquote
@@ -447,6 +448,32 @@ def status(rep):
     return 'OK'
 
 
+def check_many(targets):
+    """One status line per project with memory, then a total. Returns the exit status."""
+    tally = {}
+    missing = 0
+    for target in targets:
+        rep = check(target)
+        if rep is None:
+            missing += 1
+            continue
+        if rep.layout in ('1.x', 'upgrade not finished'):
+            group = 'not upgraded' if rep.layout == '1.x' else 'upgrade not finished'
+        else:
+            group = 'failed' if rep.errors else 'OK'
+        tally[group] = tally.get(group, 0) + 1
+        print(f'{status(rep):<22} {target}')
+    found = sum(tally.values())
+    parts = [f'{group} {tally[group]}' for group in ('OK', 'not upgraded', 'upgrade not finished', 'failed') if tally.get(group)]
+    line = f"Total: {found} with memory ({', '.join(parts)})" if found else 'Total: no memory found'
+    if missing:
+        line += f'; {missing} folder(s) without memory not listed'
+    print(line)
+    if not found:
+        return 2
+    return 0 if tally.get('OK', 0) == found else 1
+
+
 def render(rep):
     lines = [f'Memory: {rep.memory}', f'Layout: {rep.layout}']
     lines += [f'ERROR  {text}' for text in rep.errors]
@@ -478,12 +505,7 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     if len(args) > 1:
-        failed = False
-        for target in args:
-            rep = check(target)
-            failed = failed or bool(rep and rep.errors)
-            print(f'{status(rep):<22} {target}')
-        return 1 if failed else 0
+        return check_many(args)
     target = args[0] if args else '.'
     rep = check(target)
     if rep is None:

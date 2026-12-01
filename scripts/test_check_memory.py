@@ -510,10 +510,15 @@ class CommandTests(Case):
         self.assertEqual(len(lines), 4)
         self.assertTrue(lines[0].startswith('OK '), lines[0])
         self.assertTrue(lines[1].startswith('1.x, not upgraded'), lines[1])
-        self.assertTrue(lines[2].startswith('no memory'), lines[2])
-        self.assertTrue(lines[3].startswith('FAILED, 1 error(s)'), lines[3])
+        self.assertTrue(lines[2].startswith('FAILED, 1 error(s)'), lines[2])
+        self.assertEqual(lines[3], 'Total: 3 with memory (OK 1, not upgraded 1, failed 1); 1 folder(s) without memory not listed')
         done = self.run_script(str(good), str(self.root / 'bare'))
         self.assertEqual(done.returncode, 0)
+        self.assertEqual(done.stdout.splitlines()[-1], 'Total: 1 with memory (OK 1); 1 folder(s) without memory not listed')
+        (self.root / 'bare2').mkdir()
+        done = self.run_script(str(self.root / 'bare'), str(self.root / 'bare2'))
+        self.assertEqual(done.returncode, 2)
+        self.assertEqual(done.stdout.strip(), 'Total: no memory found; 2 folder(s) without memory not listed')
 
     def test_checker_changes_nothing(self):
         mem = make_valid(self.root)

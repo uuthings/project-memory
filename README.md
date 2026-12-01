@@ -63,7 +63,7 @@ python3 scripts/check_memory.py path/to/your-project
 
 It reports whether the memory is in the current layout, whether every entry is listed in the index and every index line points at a file, whether anything from 1.x is left over, whether Git tracks or fails to ignore the directory, likely secrets, and files that have grown too large. It ends with `RESULT: OK` or the number of errors to fix. The checker looks at structure; whether the recorded facts are true is what a tidy-up is for.
 
-Give it several projects to get one status line for each, such as `OK`, `1.x, not upgraded` or `FAILED, 2 error(s)`:
+Give it several folders to get one status line for each project that has memory, such as `OK`, `1.x, not upgraded` or `FAILED, 2 error(s)`, and a total at the end. Folders without memory are only counted:
 
 ```sh
 python3 scripts/check_memory.py ~/code/*/
