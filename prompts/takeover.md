@@ -1,5 +1,5 @@
-Read this project's memory/rules.md first. Follow its reading order and referenced project rules, check actual code, Git state, and relevant parallel workstream records, then continue the assigned task.
+Read this project's memory/MEMORY.md and memory/now.md first. Follow the rules at the top of MEMORY.md and every line in the first section of its index, the rules that must be followed. Open the entries that touch the task, check the actual code and Git state, then continue the task below.
 
-Follow project rules, save important progress promptly, and update affected memory at task completion. Keep the whole memory/ directory uncommitted. Do not create another memory store or overwrite another workstream's progress. Existing memory requires neither reinitialization nor installing the skill. If the directory is missing, check the AGENTS.md pointer and report any unresolved gap.
+Keep memory current as you work: update the entry a new fact belongs to, and rewrite now.md when the state changes and before you stop. Keep the whole memory/ directory uncommitted and do not start a second memory. Existing memory needs neither a new setup nor the skill. If the directory is missing, check the pointer in AGENTS.md and tell me what you could not find.
 
-Task: [Describe the work to continue, or identify my workstream and continue its recorded next step.]
+Task: [Describe the work to continue, or write "continue with the next step recorded in now.md".]

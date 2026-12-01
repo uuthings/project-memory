@@ -9,12 +9,15 @@ ALLOWED = {
     '.gitignore', 'AGENTS.md', 'CONTRIBUTING.md', 'LICENSE',
     'README.md', 'README.zh-CN.md', 'SKILL.md',
     'agents/openai.yaml', 'assets/AGENTS.block.md',
-    'assets/memory/rules.md', 'assets/memory/project.md',
-    'assets/memory/now.md', 'assets/memory/history.md',
-    'assets/memory/deployment.md',
-    'references/advanced.md', 'prompts/initialize.md',
-    'prompts/initialize.zh-CN.md', 'prompts/takeover.md',
-    'prompts/takeover.zh-CN.md', 'scripts/check_public.py',
+    'assets/memory/MEMORY.md', 'assets/memory/MEMORY.zh-CN.md',
+    'assets/memory/now.md', 'assets/memory/entry.md',
+    'references/advanced.md', 'references/upgrade-from-1x.md',
+    'prompts/initialize.md', 'prompts/initialize.zh-CN.md',
+    'prompts/takeover.md', 'prompts/takeover.zh-CN.md',
+    'prompts/tidy.md', 'prompts/tidy.zh-CN.md',
+    'prompts/upgrade.md', 'prompts/upgrade.zh-CN.md',
+    'scripts/check_memory.py', 'scripts/check_public.py',
+    'scripts/test_check_memory.py',
 }
 PATTERNS = {
     'personal home path': re.compile(r'(?:/Users/|/home/)[A-Za-z0-9_.-]+|[A-Za-z]:\\Users\\[^\s\\]+'),
@@ -22,6 +25,24 @@ PATTERNS = {
     'token-shaped value': re.compile(r'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,})\b'),
 }
 LINK = re.compile(r'\[[^\]]*\]\(([^)]+)\)')
+FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
+CODE_SPAN = re.compile(r'(`+)(.+?)\1')
+
+
+def strip_code(text):
+    """Drop fenced blocks and inline code: links shown there are examples."""
+    out = []
+    fence = None
+    for line in text.split('\n'):
+        match = FENCE.match(line)
+        if fence:
+            if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence):
+                fence = None
+        elif match:
+            fence = match.group(1)
+        else:
+            out.append(CODE_SPAN.sub('', line))
+    return '\n'.join(out)
 
 
 def main():
@@ -30,7 +51,7 @@ def main():
     texts = {}
     for path in sorted(ROOT.rglob('*')):
         rel = path.relative_to(ROOT)
-        if rel.parts[0] == '.git':
+        if rel.parts[0] == '.git' or '__pycache__' in rel.parts:
             continue
         if path.is_symlink():
             errors.append(f'{rel}: symlinks are not part of the public package')
@@ -56,7 +77,7 @@ def main():
                 line = content.count('\n', 0, match.start()) + 1
                 errors.append(f'{name}:{line}: {label} (value redacted)')
         if path.suffix == '.md':
-            for link in LINK.findall(content):
+            for link in LINK.findall(strip_code(content)):
                 if '://' in link or link.startswith(('#', 'mailto:')):
                     continue
                 target = link.split('#', 1)[0]

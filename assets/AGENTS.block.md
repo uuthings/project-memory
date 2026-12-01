@@ -1,7 +1,7 @@
 ## Project memory
 
-The authoritative project memory is `{{relative_memory_path}}`. The entire directory stays local and is never committed to Git.
+Project memory lives in `{{relative_memory_path}}/`. The whole directory stays local and is never committed to Git.
 
-At the start of each session, read rules.md, project.md, now.md, and recent history there, plus the project rules referenced by rules.md. Save significant changes during work; at task completion, check and update affected memory.
+At the start of each session read `{{relative_memory_path}}/MEMORY.md` and `{{relative_memory_path}}/now.md`, then follow the short rules at the top of `MEMORY.md`: open the entries your task touches, record what will matter later, and bring `now.md` up to date before you stop.
 
-If workstream files exist, read their summaries and relevant details. Do not overwrite another session's records. If local memory is missing, read the project rules retained in this entry and check declared location pointers. Report the gap; do not invent history or create another store in a subdirectory.
+If the directory is missing (a fresh clone, a new work tree, another machine), say so and work from the tracked rules in this file. Do not invent history or start a second memory somewhere else.

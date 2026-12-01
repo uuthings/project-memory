@@ -1,82 +1,58 @@
 # Advanced procedures
 
-Read only sections relevant to the project. When enabling a mechanism, write its applicable operating rules, scope, and concrete locations into `memory/rules.md` or a linked file in the same directory. Incoming agents must not need to locate this skill again.
+Read only the section the project needs. When you turn on a mechanism described here, record how it works in this project as a `rule` entry, so the next agent can follow it without this skill.
 
-**The entire generated memory directory always stays local and uncommitted, including rules, history, workstreams, and recovery copies.** Repository visibility never creates an exception.
+**The entire generated memory directory stays local and uncommitted in every case below.** Repository visibility never creates an exception.
 
-## Parallel workstreams
+## Parallel work
 
-A single workstream continues using now. Changing tools or agents is not a reason to create a workstream file. Enable this mode only for genuinely separate ongoing or parallel tasks.
+One line of work uses `now.md`. Changing tools or agents is not a reason to split it. Split only when separate tasks really run at the same time, such as two sessions on different branches or modules.
 
-### Transition and ownership
+- Give each running line its own state file, `now-<identifier>.md`, named for the module, branch or work tree, not for the agent brand. It has the same shape as `now.md`, and one session writes it at a time.
+- `now.md` then becomes the overview: what the project is doing as a whole, and one line per running line with a link to its file. Update it when a line starts, finishes or changes hands.
+- Entries are shared. Any session may add or correct one with a small in-place edit after re-reading the file. Two sessions that both need to rework the same entry agree on who does it, because plain files give no locking.
+- Record a new decision or pitfall as an entry when it happens; do not hold it in a state file until the end. A proposal that still waits for the user stays in the state file, marked as pending.
+- Taking over a line needs a sign that its last writer has stopped: an explicit handoff, or the user saying so. An old timestamp is not proof.
+- When a line finishes, move anything durable into entries, add its outcome to the milestone list if it matters, delete its state file and remove its line from `now.md`. When only one line is left, fold it back into `now.md`.
 
-1. At a coordinated opportunity to update shared files, move active work into `memory/work-<identifier>.md`; now becomes a project overview and index with consolidation time.
-2. Identify work by repository, module, branch, or worktree, not agent brand. Parallel branches of the same module cannot share one writable record.
-3. Each file has one coordinated writer at a time. In single-workstream mode, an explicit handoff with no evidence of concurrency allows takeover without another confirmation.
-4. With known concurrent sessions, a request to take over the project does not mean all previous writers stopped. Confirm the relevant workstream has been handed off. If there is specific doubt about shared writes, read and coordinate first; a stale timestamp is not proof of abandonment.
+## Multiple repositories and work trees
 
-A workstream's short header records its identifier, writer or handoff status, update time, code baseline, goal and acceptance, progress, validation limits, next step, and cross-workstream effects. Append significant events below. Archive long records using the history procedure, rather than putting their full contents in startup context.
+- A project has one authoritative memory location. For several repositories that form one product it is normally the workspace root that contains them; for several work trees of one repository, the main checkout. The entry file in each place names the location by a relative path or a non-private identifier. Keep machine-specific mappings local.
+- Do not assume that an arbitrary parent folder, or the first work tree in a list, owns the memory. Follow the pointer, and ask when there is none.
+- Memory stays local even when the workspace root is not a Git repository. Check that no enclosing repository can pick it up.
+- Starting in a child repository may not load the workspace's entry file. Add a pointer there or have the user name the location; do not depend on one tool's upward search.
+- When work trees share one memory, each state file says which repository, branch, work tree and commit it describes, and an entry that holds for one branch only says so. Verify against the current work tree before applying a summary written for another.
+- A new work tree or clone normally has no memory. Read the tracked rules and resolve the declared pointer. Missing local files are not a reason to start a second memory.
+- A copied memory directory is not synchronized with its source. Decide which one is authoritative before anyone writes.
+- Before an authorized cleanup of a work tree, make sure it does not hold the only copy of the memory or notes that were never recorded. This skill does not authorize deleting work trees.
 
-### Work and consolidation
+## Bringing in records from elsewhere
 
-- After enabling this mode, each workstream writes its own record, even when only one session is temporarily active. Verify mode and ownership before editing.
-- Workstream records directly support handoff. Enumerate actual `work-*.md` files and read active headers and relevant details, even if the now index omits a link.
-- Record new requirements and decisions with sources in the workstream first. Mark cross-workstream effects. Proposals awaiting confirmation are not established rules; unconsolidated but saved changes must remain discoverable.
-- Update shared rules, requirements/decision summaries, now, and history only with coordinated single-writer ownership. Any session can consolidate once; a permanent coordinator is unnecessary.
-- Finishing a task, appearing to be the last writer, or receiving a general cleanup request is not proof of exclusive access. If coordination is unavailable, preserve workstream records and mark gaps in shared summaries.
-- Preserve provenance and scope when consolidating, resolve duplicate identifiers, and explicitly retain unresolved conflicts. The newest timestamp does not automatically win a requirements dispute.
-- To exit this mode, coordinate consolidation of active workstreams and verify it before marking old records complete or archived. Deleting files can lose unconsolidated state.
+Use this for memory kept in another place or format: a tool's own memory store, a folder of notes, an older hand-written handoff file. Memory in this skill's 1.x layout has its own guide, [upgrading from 1.x](upgrade-from-1x.md).
 
-Patches, rereading, and appending reduce accidental overwrites but do not provide an atomic lock across arbitrary tools. Coordinate shared writes; do not claim automatic concurrency safety.
+1. Work only within what the user asked for. Finding old notes is not permission to move or delete them.
+2. List the sources and who owns each. Compare them with the code and Git history, and tell apart what the user confirmed, what was built, what was only planned and what is unknown.
+3. Keep the originals. Sources inside the memory directory move unchanged to `archive/<label>/`; sources elsewhere stay where they are. Never copy live credentials into memory or its archive; record where they are kept.
+4. Write `now.md` and the entries from the sources as in the skill's Initialize steps. Then replace the old pointers with a dated note that says where the memory now lives, and stop writing to the old place.
+5. Tracked rule files stay tracked and in place, and memory links to them. Report old memory that Git tracks; do not hide it behind an ignore rule or rewrite history.
+6. A tool's own memory may keep a pointer to the project memory and the user's cross-project preferences. Change such a store only with authorization, and never erase other projects' records.
+7. Check coverage, then report what was brought in, what was left as it was and what could not be verified.
 
-## Recovery snapshots
+## Growth
 
-Memory is excluded from Git, so code history is not its backup. Reuse an existing verified local recovery mechanism if available and document location, coverage, and restoration steps in rules.
+Size targets are a signal to tidy, not a number to reach by cutting. Never meet them with very long lines or by dropping unfinished work or evidence.
 
-Otherwise use these defaults:
+- **The index nears 200 lines.** Merge entries on the same topic, delete those that no longer apply and shorten each line to a sentence. If it is still long, the project has several areas: group the lines under sub-headings by area.
+- **An entry outgrows a screen or two.** It covers more than one topic. Split it and give each part its own index line.
+- **`now.md` keeps growing.** It is being used as a log. Move durable facts to entries and drop completed items beyond the last few; a project that wants a full progress log keeps it in a tracked document.
+- **A record is worth keeping word for word,** such as a long investigation or the full account of a release. Put it in `archive/` as a dated file and add one `reference` entry that says what is there. Nothing in `archive/` is read at the start of a session.
+- **The convention changes.** A newer version of this skill may change the rules at the top of `MEMORY.md`. Updating the installed skill does not change existing projects. When the user asks to bring a project up to date, replace the rules at the top from the current template, keep the project's own index and entries, and update the convention identifier.
 
-1. Before every edit of an existing memory file, save its current contents under `memory/.recovery/`, with the original file identifier, time, and a unique identifier. Avoid collisions from concurrent or rapid updates. New files have no previous version.
-2. Verify the snapshot before editing the original. If necessary recovery cannot be preserved, address the gap before overwriting sole evidence. Read back the edit as well.
-3. Keep the latest 20 ordinary snapshots per file and the latest confirmed-good recovery point. Rotate ordinary snapshots only after verifying a new snapshot; retain migration originals until migration has been checked.
-4. When first establishing recovery, restore one snapshot to a temporary file, compare it, and remove that temporary file. Never overwrite live memory to test recovery. Record unverified gaps.
-5. For actual restoration, coordinate an idle target, preserve its current version, restore the selected snapshot, verify it, and append a recovery event. Do not silently replace newer work with an older snapshot.
+## Loss and recovery
 
-Recovery copies are neither public nor startup reading, and are not a second authoritative store. Long sessions must snapshot edits throughout the session. Snapshots only cover saved content, do not protect against same-disk failure, and do not guarantee a fixed loss bound.
+Memory keeps no copies of itself, and Git does not hold it. It is protected by three things: each file is small, the important facts also exist in the code and tracked documents, and the machine has its own backup.
 
-## Multiple repositories and worktrees
-
-- An entry identifies the single authoritative memory location and owning project. Prefer relative paths or nonprivate identifiers; keep necessary machine-specific mappings local. Do not assume an arbitrary parent or first-listed worktree owns memory.
-- Memory stays local even when the workspace root is not a Git repository. Existing tracked rules remain at their source and are referenced, so a fresh clone retains its shared constraints.
-- For memory inside a repository, use local `info/exclude` and check actual tracking. Report existing tracking; ignoring does not untrack files or authorize history rewriting. These operations apply to project initialization, not merely distributing this skill package.
-- Starting in a child repository may not load workspace entry instructions. Supply the entry pointer or have the user identify the location; do not depend on a tool's global upward-search behavior.
-- Shared memory across worktrees distinguishes repository, branch, worktree, and code baseline per workstream. Scope rules and architecture references too. Verify the current worktree's applicable sources rather than imposing main-branch summaries on every branch.
-- New worktrees normally lack local memory. Read existing repository rules and resolve declared memory pointers; do not initialize a second store merely because local files are absent.
-- Write only after verifying location ownership, access, and single-writer coordination. If blocked, report the gap and provide pending text in the handoff rather than bypassing access or claiming a saved update.
-- Manually copied memory directories are not synchronized state. Resolve authority before sharing. Tracked rules in each branch still apply in their own scope.
-- Before authorized worktree cleanup, preserve uncommitted code and unconsolidated records as appropriate. Automatic worktree cleanup is not a reason to delete sole memory. This skill does not authorize worktree deletion.
-
-## History and growth
-
-Targets of about 60 lines for now or a workstream header, 150 for project, and 8 per historical summary are cleanup triggers, not hard truncation limits. Do not evade them with huge lines or discard acceptance evidence and unfinished work.
-
-1. Separate current state from past events while retaining active goals, constraints, and next steps.
-2. Append history during normal work. Append corrections with references; do not overwrite the whole file from an old copy.
-3. Before archiving, preserve a recovery version. Move older records to clearly dated files within memory, retaining provenance, order, and content.
-4. Compare against the original to verify archive completeness. Leave a milestone overview and searchable index in project or history, then shorten current records.
-5. Historical archives remain readable on demand; snapshots are for restoration. Snapshot retention limits do not apply to project history.
-
-Split requirements and decisions into dedicated files when warranted, preserving identifiers, sources, status, acceptance, and supersession links. Replace original duplicate text with references rather than maintaining conflicting copies.
-
-## Migration and convention upgrades
-
-Operate only within requested initialization, migration, or upgrade scope. An old template, missing file, or tool-native memory discovery is not permission to move or delete records.
-
-1. Inventory the specified project's old memory, entries, and rule sources. Verify ownership and compare code/Git evidence. Distinguish user confirmation, implementation, historical plans, and unknowns.
-2. Preserve recoverable originals. Verify Git and publication exclusions before importing permitted content. Active credentials belong in secure configuration, not new memory or ordinary migration archives; preserve sensitive sources through an appropriate secure mechanism rather than copying secrets into plain-text backups.
-3. Preserve tracked rules in place with references. Do not move their body into local memory or create competing editable copies. Report tracked old memory rather than concealing it through ignore rules or rewriting history.
-4. Verify coverage of current tasks, requirements, decisions, known history, evidence links, and unfinished work. Mark unverified historical claims; do not fabricate conversations.
-5. Once new memory is usable, replace applicable old entries with dated migration pointers. Preserve full permitted originals in recovery or history archives, stop dual writing, and leave unrelated global settings alone.
-6. Compare convention changes and preserve compatible project-specific rules. Put enabled read/write, parallel work, recovery, and local-only rules into the project itself. Updating only the installed skill is insufficient. Neither old templates nor project-specific exceptions may permit committing memory under this convention.
-7. Record the scope, evidence, and unresolved gaps. Do not overclaim entry loading, concurrency, or recovery validation. A convention upgrade does not revalidate every project fact.
-
-Tool-native memory may retain a project pointer and cross-project user preferences. Modifying those stores requires authorization and preservation of relevant content; do not erase other projects or global preferences.
+- **An entry is wrong or damaged.** Rebuild it from the code, Git history, tracked documents and `archive/`, and say in the entry what could not be confirmed.
+- **The index is damaged.** Rebuild it from the entries' frontmatter, one line per file with the `description` as its text, and restore the rules at the top from the template.
+- **The whole directory is gone.** Restore it from the machine's backup if there is one. Otherwise initialize again from the evidence that remains, and mark earlier history as unknown.
+- **To make loss less likely,** keep the directory out of cleanup commands that delete ignored files, check before removing a work tree, and remind the user that the machine's own backup is the only protection. Inspecting backup settings is not part of this skill. A user who wants older versions of their memory can keep their own backup of the directory outside the project; that is their arrangement, not part of this convention.

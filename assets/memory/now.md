@@ -1,26 +1,23 @@
-# Current state and handoff
+# Now
 
-Last verified: {{time_and_timezone}}.
-Scope: {{repository_module_branch_worktree_relative_location_or_stable_identifier}}.
-Code baseline: {{commit_or_no_Git}}.
-Uncommitted changes: {{actual_changes_and_whether_covered_here_or_none}}.
+Checked {{date}} against {{branch, commit, uncommitted changes and the tracked documents that were compared}}. Not checked again: {{state outside the repository that was carried over from earlier records with its date, or "nothing"}}.
 
-## Current goal and acceptance
+## In progress
 
-{{Active requirements, source, and observable completion criteria.}}
+{{The current goal, how it will be judged done, and where it stands. Say so when nobody has stated how it will be judged. Write "Nothing in progress" when that is the case.}}
 
-## Completed and verified
+## Waiting on the user
 
-{{Recent completed steps, actual validation outcomes, and unverified scope.}}
+{{Decisions, reviews or actions that only the user can take. Write "Nothing" when there are none.}}
 
-## Unfinished and pending decisions
+## Next
 
-{{Blockers, remaining work, and decisions requiring the user; none if absent.}}
+{{The next concrete step and the file or command to start from.}}
 
-## Next step
+## Open, not scheduled
 
-{{Concrete action and file location that an incoming agent can use.}}
+{{Unfinished tasks, postponed features and parked ideas outside the current goal, one line each with where it came from. Write "Nothing" when there are none. When the project keeps such a list in a tracked plan or tracker, point to it instead.}}
 
-## Workstream index
+## Recently done
 
-{{Keep only in workstream mode: file links, ownership, brief scope, and consolidation time. Latest details live in each workstream file.}}
+{{At most five one-line items of project work, newest first, each with its date and how it was verified. Leave out upkeep of this memory. Drop older items; lasting facts belong in entries.}}

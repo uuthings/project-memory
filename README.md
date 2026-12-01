@@ -4,9 +4,26 @@ Portable, local project memory for coding agents.
 
 [中文说明](README.zh-CN.md)
 
-Keep project context, rules, decisions, and progress in one local `memory/` directory. Initialize it once, then let another agent read it and continue working. Routine handoffs do not require this skill to be installed.
+Give a project one `memory/` folder that every agent reads at the start of a session and keeps current while it works: where the work stands, the rules to follow, the decisions made and why, and the mistakes not to repeat. Change agents or tools, and the next one picks up where the last one stopped.
 
-The **skill source** belongs in Git. The **project memory it generates** stays local and is never committed, including in private repositories.
+The **skill source** in this repository belongs in Git. The **memory it generates** in your project stays on your machine and is never committed, including in private repositories.
+
+## How it works
+
+```text
+your-project/
+├── AGENTS.md          Entry pointer; your existing project rules stay
+└── memory/            Local only; never committed
+    ├── MEMORY.md      A few operating rules and the index: one line per entry
+    ├── now.md         Where the work stands and what comes next
+    ├── <topic>.md     One small file per topic
+    └── archive/       Originals kept after an upgrade; not read at startup
+```
+
+- An agent reads two short files at the start of a session, `MEMORY.md` and `now.md`. It opens a topic file only when that file's line in the index touches the task.
+- Each topic file holds one thing: a rule, a piece of project knowledge, a decision and its reason, a pitfall, or a reference such as the release procedure. Rules that must always be followed are written out in the index itself, so they are seen every time.
+- Agents edit files in place. There are no snapshots, logs or version folders to maintain. A mistake costs one small file, and the index can be rebuilt from the files.
+- The operating rules sit at the top of `MEMORY.md`, so an agent needs nothing installed to use memory that already exists.
 
 ## Get the skill
 
@@ -16,93 +33,88 @@ Download this repository or clone it:
 git clone https://github.com/uuthings/project-memory.git
 ```
 
-Keep the complete folder, including its templates and references.
+Keep the complete folder, including its templates, references and scripts.
 
-## Quick start
+## Use it
 
-### 1. Initialize an existing project
+### Set up a project
 
-Give an agent access to this complete skill folder and the target project. Ask it to read [SKILL.md](SKILL.md), then send [the initialization prompt](prompts/initialize.md). Prefer the agent that already knows the project.
+Give an agent this skill folder and the target project, and send [the setup prompt](prompts/initialize.md). Prefer the agent that already knows the project. It reads the existing instructions, code, Git state and any older records it can reach, then writes real content. Tracked project rules stay where they are and are linked. History it cannot read is marked unknown, not invented.
 
-The agent checks existing instructions, code, Git state, and accessible history before writing useful records. It preserves tracked project rules and links to them. Missing historical context is marked unknown, not reconstructed as invented conversations.
+### Hand off to another agent
 
-```text
-your-project/
-├── AGENTS.md                 Entry pointer; existing project rules remain
-└── memory/                   Local only; never committed
-    ├── rules.md              Project rules and memory maintenance instructions
-    ├── project.md            Goals, architecture, and milestone overview
-    ├── now.md                Current task, progress, verification, next steps
-    └── history.md            Significant events and decision rationale
+Give the next agent the same project files and send [the handoff prompt](prompts/takeover.md). No skill is needed for this step. For a tool that does not load `AGENTS.md`, point it at `memory/MEMORY.md` directly.
+
+### Keep it tidy
+
+Agents record what matters as they work. Now and then, ask for a tidy-up with [the tidy prompt](prompts/tidy.md), or simply say "update the project memory". The agent compares the memory with the real project, corrects it, merges and prunes entries, rewrites `now.md` and makes the index match.
+
+### Upgrade memory made with version 1.x
+
+Version 1.x kept `rules.md`, `project.md`, `now.md`, `history.md` and a `.recovery/` folder of snapshots. To move a project to the current layout, send [the upgrade prompt](prompts/upgrade.md) with the skill available. The agent keeps every original file unchanged under `memory/archive/v1/`, rewrites the records into the new layout, updates the pointer in `AGENTS.md`, removes the leftover snapshots and runs the check. Old projects keep working until you upgrade them; updating the skill never changes a project by itself.
+
+### Check a project's memory
+
+Run the read-only checker with Python 3.9 or newer:
+
+```sh
+python3 scripts/check_memory.py path/to/your-project
 ```
 
-Extra files are added only when needed: for example, `git.md` for lengthy Git rules or `work-<workstream>.md` for genuinely parallel development. Recovery snapshots stay inside `memory/.recovery/` and are excluded from routine reading.
+It reports whether the memory is in the current layout, whether every entry is listed in the index and every index line points at a file, whether anything from 1.x is left over, whether Git tracks or fails to ignore the directory, likely secrets, and files that have grown too large. It ends with `RESULT: OK` or the number of errors to fix. The checker looks at structure; whether the recorded facts are true is what a tidy-up is for.
 
-If the project has a deployment guide or a confirmed deployment procedure, `memory/rules.md` links to `memory/deployment.md`. Use one document with a section for each actual environment. Keep existing guides in place and link to their detailed steps from a brief summary. At the next relevant memory update or deployment, verify reusable steps found in older notes and add them to the corresponding section.
+Give it several projects to get one status line for each, such as `OK`, `1.x, not upgraded` or `FAILED, 2 error(s)`:
 
-### 2. Hand off to another agent
-
-Give the next agent access to the same project files and send [the handoff prompt](prompts/takeover.md):
-
-> Read `memory/rules.md`, follow its reading order and project rules, check the current code and workstream state, then continue the assigned task. Save significant progress and update the affected memory before finishing.
-
-No skill installation is needed for this step. `memory/rules.md` contains the operating instructions. For tools that do not load `AGENTS.md`, explicitly point them to that file or directly to `memory/rules.md`.
-
-### 3. Keep using the same directory
-
-Agents checkpoint important progress and update relevant records at task completion. Install or supply the skill again when initializing another project, migrating old memory, or doing substantial restructuring. Updating the skill does not automatically overwrite existing project records.
+```sh
+python3 scripts/check_memory.py ~/code/*/
+```
 
 ## Use with your agent
 
-There are two ways to provide this skill:
+- **Native skills:** place or link the complete repository folder in a skill directory your tool supports. Paths and reload behavior differ by tool.
+- **File-based use:** let an agent with local file access read `SKILL.md` and the files it links to. Native skill support is optional.
 
-- **Native skills:** place or link the complete repository folder in a skill directory supported by your tool. Follow that tool's installation instructions; paths and reload behavior vary.
-- **File-based use:** let an agent with local file access read `SKILL.md` and the linked resources directly. Native skill support is optional.
+Codex, Claude Code, Hermes, DeepSeek Harness, WorkBuddy and other agents can all use the same files. This is a file convention, not a separate integration for each platform, and we do not claim automatic loading or verified operation on every platform. A cloud-only agent needs a copy or workspace it can reach; it cannot read your machine because the repository is public.
 
-Codex, Claude Code, Hermes, DeepSeek Harness, WorkBuddy, and other agents are potential consumers of the same files. This is a file convention, not a separate integration for each platform. We do not claim automatic loading or verified operation on every platform. A cloud-only agent needs an explicitly accessible copy or workspace; it cannot read your machine simply because the repository is public.
-
-Keep a single maintained source for the installed skill where practical. Do not confuse the skill folder, **`project-memory`**, with a project's generated folder, **`memory/`**.
-
-The skill and templates use English. Chinese usage documentation and prompts are provided. Generated memory should use the project's preferred language; the Markdown filenames stay stable.
+Do not confuse the skill folder, **`project-memory`**, with a project's generated folder, **`memory/`**. The skill and its templates are in English, with Chinese usage documentation, prompts and a Chinese version of the `MEMORY.md` template. Generated memory uses the project's preferred language; file names, frontmatter keys and type values stay as they are.
 
 ## What is remembered
 
-- Current requirements, acceptance criteria, completed work, and next steps.
-- Project purpose, architecture, key locations, and a concise milestone history.
-- Decisions, rationale, constraints, and verified outcomes.
-- Applicable project and Git rules, with references to existing tracked sources.
+- The current task, what waits on you, and the next step.
+- What the project is, how it is built and where its parts live.
+- Decisions with their reasons, constraints, and pitfalls already met.
+- Rules that apply to the project, with pointers to the tracked files that hold them.
+- Where things are and how repeatable procedures run, such as a release.
 
-This is structured context, not a full conversation archive. Another agent's inaccessible chat history must be supplied as a handoff summary. Code shows current implementation; requirements and confirmed decisions show intended behavior. A discrepancy is recorded rather than silently changing requirements to match a bug.
+This is working context, not a transcript archive or a progress log. A chat another agent cannot read has to be supplied as a handoff summary. The code shows what exists; confirmed decisions show what is wanted. A difference between them is recorded, not smoothed over.
 
-## Parallel agents and worktrees
+## Parallel agents and work trees
 
-Parallel work uses separate records identified by module, repository, branch, or worktree—not agent brand. Each record has one coordinated writer. Shared records are consolidated only with coordinated ownership; there is no automatic locking or permanent coordinator requirement.
+Parallel lines of work each keep their own state file, named for the module, branch or work tree, with one writer at a time. Topic files are shared and edited in small steps. Plain files give no locking, and separate clones or copied folders are not synchronized. See [advanced procedures](references/advanced.md).
 
-Separate clones or copied directories are not synchronized automatically. Worktrees must resolve an explicit authoritative memory location and respect access and ownership. See [advanced procedures](references/advanced.md).
+## Privacy and loss
 
-## Local privacy and recovery
-
-- The entire generated `memory/` is excluded using the repository's local `info/exclude` where applicable. Ignoring a file does not remove existing Git tracking.
-- Existing tracked rules remain at their original paths. Whether `AGENTS.md` or `CLAUDE.md` is committed follows the target project's policy.
-- Git exclusion does not prevent deployment or upload; initialization checks the actual publishing workflow separately.
-- Record where credentials are configured, not active passwords, keys, or tokens.
-- Keep verified local recovery or snapshots before editing existing records. Same-disk snapshots are not protection against disk loss.
-- Cloning code does not transfer memory. Cross-machine use requires a separate, deliberate transfer of permitted local records.
+- The whole `memory/` folder is excluded through the repository's local `info/exclude`. An ignore rule does not untrack files that Git already tracks.
+- Git exclusion does not stop packaging, syncing or deployment. Setup checks the actual publishing workflow separately.
+- Memory records where a credential is kept, never its value.
+- Memory has no backup of its own, and commands that delete ignored files, such as `git clean -x`, delete it. Your machine's backup is the protection against losing the folder.
+- Cloning the code does not bring memory along. Using it on another machine is a separate, deliberate transfer.
 
 ## Repository maintenance
 
-This repository contains reusable instructions and templates, never real project memory. Before sharing a modified copy, run with Python 3.9 or newer:
+This repository holds reusable instructions, templates and scripts, never real project memory. Before sharing a modified copy, run:
 
 ```sh
 python3 scripts/check_public.py
+python3 scripts/test_check_memory.py
 ```
 
-This dependency-free check verifies the public file allowlist, local Markdown links, basic skill metadata, and a few private-content patterns. It is not a comprehensive secret scanner or an audit of Git history. It does not install hooks or CI. Review the actual staged changes and any outgoing history before publication.
+The first verifies the public file allowlist, local Markdown links, basic skill metadata and a few private-content patterns. The second runs the checker's own tests. Neither is a full secret scanner or an audit of Git history, and neither installs hooks or CI. Review the actual staged changes and outgoing history before publication.
 
-The convention identifier `1.2-local` identifies the memory format, not a published software release. Existing projects require an intentional migration when adopting changed rules.
+The convention identifier `2.0-local` names the memory layout, not a software release.
 
 ## Contributions and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes to the upstream repository are maintained by its maintainers; pull requests are not accepted. Feedback through Issues is welcome when enabled.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The upstream repository is maintained by its maintainers and does not accept pull requests. Feedback through Issues is welcome when enabled.
 
 Licensed under the [MIT License](LICENSE).

@@ -1,0 +1,5 @@
+Use the project-memory skill to upgrade this project's memory to the current layout. If the skill is not installed, first read SKILL.md and references/upgrade-from-1x.md in the complete skill folder I supplied.
+
+Keep every original file unchanged under memory/archive/v1/. Rewrite the records into memory/MEMORY.md, memory/now.md and one small entry per topic, checked against the current code and Git state. Carry over every unfinished task, open question, constraint and item waiting on me. Update the pointer in AGENTS.md. Then confirm nothing was lost, remove the leftover snapshot copies, run the memory check and fix what it reports.
+
+Keep all of memory/ uncommitted. Tell me which tracked files changed, normally only AGENTS.md; stage or commit them only if this project's rules say so, and tell me either way. Tell me in plain words what the memory looks like now, what was left only in the archive, what was deleted, and anything I need to change myself. This task is the upgrade only; do not continue feature work.
